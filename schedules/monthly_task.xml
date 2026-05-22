@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Monthly Finance Agent — scans bank statements and emails report on the 1st of each month</Description>
+    <Description>MoneyLens Finance Agent — scans bank statements and emails report on the 1st of each month</Description>
     <Author>Finance Agent</Author>
   </RegistrationInfo>
   <Triggers>
@@ -44,9 +44,9 @@
   </Settings>
   <Actions Context="Author">
     <Exec>
-      <Command>python</Command>
-      <Arguments>e:\Personal\finance-agent\main.py</Arguments>
-      <WorkingDirectory>e:\Personal\finance-agent</WorkingDirectory>
+      <Command>C:\Users\waqas.iqbal\AppData\Local\Programs\Python\Python313\python.exe</Command>
+      <Arguments>main.py</Arguments>
+      <WorkingDirectory>C:\Users\waqas.iqbal\Personal Space\my Agents\finance-agent</WorkingDirectory>
     </Exec>
   </Actions>
 </Task>

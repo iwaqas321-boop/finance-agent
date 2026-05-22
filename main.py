@@ -1,3 +1,4 @@
+import json
 import logging
 import sys
 from datetime import datetime
@@ -7,12 +8,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from src.email_scanner import search_statements
-from src.email_sender import get_gmail_service
+from src.email_sender import get_gmail_service, send_prd_email
 from src.pdf_unlocker import unlock_pdf
 from src.statement_parser import parse_statement
-from src.spending_analyzer import analyze_spending
-from src.infographic import generate_infographic
-from src.email_sender import send_email_report
+from src.spending_analyzer import analyze_spending, SUMMARIES_FILE
+from src.infographic_prd import generate_all
 import config
 
 DOWNLOAD_DIR = Path(__file__).parent / "downloads"
@@ -93,23 +93,27 @@ def run():
         logger.error(f"Spending analysis failed: {e}")
         return
 
-    # Step 4: Generate infographic
-    logger.info("Step 4: Generating infographic")
+    # Step 4: Generate PRD infographics (7 charts)
+    logger.info("Step 4: Generating PRD infographics")
     try:
-        image_path = generate_infographic(summary)
-        logger.info(f"Infographic saved: {image_path}")
+        all_summaries = {}
+        if SUMMARIES_FILE.exists():
+            with open(SUMMARIES_FILE, "r", encoding="utf-8") as f:
+                all_summaries = json.load(f)
+        image_paths = generate_all(summary, all_summaries)
+        logger.info(f"Generated {len(image_paths)} PRD charts")
     except Exception as e:
         logger.error(f"Infographic generation failed: {e}")
-        image_path = None
+        image_paths = []
 
-    # Step 5: Send email report
-    logger.info("Step 5: Sending email report")
+    # Step 5: Send PRD email report
+    logger.info("Step 5: Sending PRD email report")
     try:
-        success = send_email_report(summary, image_path, gmail_service)
+        success = send_prd_email(summary, image_paths, gmail_service)
         if success:
-            logger.info("Email report sent successfully")
+            logger.info("PRD email report sent successfully")
         else:
-            logger.error("Email report failed to send")
+            logger.error("PRD email report failed to send")
     except Exception as e:
         logger.error(f"Email send failed: {e}")
 
